@@ -62,6 +62,14 @@ module AMR_timestepping_mod
 
 
 
+        ! if (level > 1) then
+
+        !     print *, AMR_hierarchy(2)%patches(1)%system%K
+        !     print *, patches(2)%patches(1)%system%n
+        !     print *, patches(2)%patches(1)%system%sigma
+
+        ! end if
+
         !---------------------------
         ! Step 1
         !---------------------------
@@ -427,7 +435,6 @@ module AMR_timestepping_mod
             y0(:,:) = patch%tl_previous%soln
             
             call patch%system%compute_rhs(t0,patch%tl_current%soln ,patch%cgrid,k_tmp(:,:))
-            patch%tl_current%soln = y0(:,:) + 0.5_dp*dt*k_tmp(:,:) ! Use tl_current to store substep stages
             patch%RK_tmp(:,:) = patch%RK_tmp(:,:) + dt*(1.0_dp/6.0_dp * k_tmp(:,:)) ! Use RK_tmp to accumulate weighted sum for final update
             deallocate(y0,k_tmp)
 

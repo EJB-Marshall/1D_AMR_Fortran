@@ -197,7 +197,7 @@ module patch_mod
             do i = child_grid%grid_box%boundaries(1)-1, child_grid%grid_box%boundaries(2)+1
 
             ratio = (parent%tl_current%soln(i,k) - parent%tl_current%soln(i-1,k))&
-                    /(parent%tl_current%soln(i+1,k) - parent%tl_current%soln(i,k))
+                    /(parent%tl_current%soln(i+1,k) - parent%tl_current%soln(i,k) + 1e-16_dp) 
 
             ! Minmod limiter
             phi = max(0.0_dp,min(1.0_dp,ratio))
@@ -205,9 +205,9 @@ module patch_mod
             ! Compute the child states using slope-limited linear interpolation
             ! Since our new cell centres are ∆x/4 away from the previous 
             ! centre we must have 0.25 in front of limiter terms
-            u_right= parent%tl_current%soln(i,k) + 0.25_dp*phi*(parent%tl_current%soln(i,k) - parent%tl_current%soln(i-1,k))
+            u_right= parent%tl_current%soln(i,k) + 0.25_dp*phi*(parent%tl_current%soln(i+1,k) - parent%tl_current%soln(i,k))
 
-            u_left = parent%tl_current%soln(i,k) - 0.25_dp*phi*(parent%tl_current%soln(i,k) - parent%tl_current%soln(i-1,k))
+            u_left = parent%tl_current%soln(i,k) - 0.25_dp*phi*(parent%tl_current%soln(i+1,k) - parent%tl_current%soln(i,k))
 
 
             ! Fill child timelevels

@@ -39,7 +39,7 @@ module AMR_simulation_mod
         class(AMR_simulation), intent(inout) :: this
         real(dp) :: dt, tsave
         !# File and Storage Buffer Variables
-        integer, parameter :: buffer_size = 1000
+        ! integer, parameter :: buffer_size = 1000
         ! real(dp), allocatable :: solution_buffer(:,:,:)
         ! real(dp) :: time_buffer(buffer_size)
         ! integer :: buffer_index = 0
@@ -63,11 +63,12 @@ module AMR_simulation_mod
 
         tsave = 0.01_dp ! Save every tsave increments of coordinate time
 
-        ! step_count = 10 ! Save every step_count amount of time steps
+        ! step_count = 40 ! Save every step_count amount of time steps
 
 
-        ! Initialise HDF5 File
+        ! Initialise HDF5 File and write initial data
         call initialise_hdf(trim(this%filename))
+        call write_AMR_timestep(this%AMR_hierarchy,this%t0,this%max_levels)
 
         !-----------------------------
         ! Set regridding counter
@@ -113,9 +114,9 @@ module AMR_simulation_mod
             call this%evolve_one_step(0,dt)
             this%t0 = this%t0 + dt
 
-            ! if (this%regrid_count == 2) then
-            !     this%regrid_count = 0
-            ! end if
+            if (this%regrid_count == 4) then
+                this%regrid_count = 0
+            end if
 
             
             ! print *, this%t0
@@ -123,22 +124,20 @@ module AMR_simulation_mod
 
             !# Save solution data every X timesteps
             ! if (steps == step_count) then 
-            !     buffer_index = buffer_index + 1
-            !     do p = 1,6
-            !         solution_buffer(p,:,:,:, buffer_index) = this%patches%tl_current%soln(1:Nx,1:Ny,:)
-            !     end do 
 
-            !     time_buffer(buffer_index) = this%t0
-            !     tsave = tsave + 0.01_dp
+            !     ! time_buffer(buffer_index) = this%t0
+            !     ! tsave = tsave + 0.01_dp
             !     ! print *, "t is", this%t0
             !     ! print *, "dt is", dt
             !     ! print *, " "
                 
             !     ! Save buffer array to file when full
-            !     if (buffer_index == buffer_size) then
-            !         call write_to_hdf(solution_buffer,time_buffer,buffer_index,Nx,Ny,Nvar)
-            !         buffer_index = 0
-            !     end if
+            !     ! if (buffer_index == buffer_size) then
+            !     !     call write_to_hdf(solution_buffer,time_buffer,buffer_index,Nx,Ny,Nvar)
+            !     !     buffer_index = 0
+            !     ! end if
+
+            !     call write_AMR_timestep(this%AMR_hierarchy,this%t0,this%max_levels)
                     
             !     steps = 0
             ! end if
@@ -195,9 +194,10 @@ module AMR_simulation_mod
         class(AMR_simulation), intent(inout) :: this
         integer, intent(in) :: level
         real(dp), intent(in) :: dt
+        integer :: i
 
 
-        !------------------------- NOT PERIODIC BC RK LOOP --------------------------------------
+        !------------------------- START NOT PERIODIC BC RK LOOP --------------------------------------
 
         ! First, we evolve all patches at this level
         ! do i = 1, this%AMR_hierarchy(level)%n_patches
@@ -222,14 +222,14 @@ module AMR_simulation_mod
 
         ! end do
 
-        !------------------------- NOT PERIODIC BC RK LOOP -----------------------------------------
+        !------------------------- END NOT PERIODIC BC RK LOOP -----------------------------------------
 
-        !------------------------- PERIODIC BC RK LOOP --------------------------------------
+        !------------------------- START PERIODIC BC RK LOOP --------------------------------------
 
         call rk4_AMR_level(this%AMR_hierarchy,dt,level,this%iteration_steps)
 
 
-        !------------------------- PERIODIC BC RK LOOP -----------------------------------------
+        !------------------------- END PERIODIC BC RK LOOP -----------------------------------------
 
 
         ! Check if patches on level+1 need to be evolved
@@ -249,7 +249,7 @@ module AMR_simulation_mod
                 ! on a level before restricting/regridding but worth being aware of...
                 
                 ! Inject fine grid data to coarse parent, calculate error estimate
-                call restrict_level(this%AMR_hierarchy,level)
+                call restrict_level(this%AMR_hierarchy,level,this%threshold)
 
                 ! Reflux boundaries
                 call reflux_boundaries(this%AMR_hierarchy,level)

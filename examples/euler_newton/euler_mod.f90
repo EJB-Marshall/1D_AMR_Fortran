@@ -108,6 +108,14 @@ module euler_mod
             lam2_plus = exp_sigma*(nu_plus - sqrt(exp_sigma2*this%n*this%K/(this%n + 1.0_dp)*mu_plus**(-1.0_dp/(this%n + 1.0_dp)) ))
             lam2_minus = exp_sigma*(nu_minus - sqrt(exp_sigma2*this%n*this%K/(this%n + 1.0_dp)*mu_minus**(-1.0_dp/(this%n + 1.0_dp)) ))
 
+            ! Classical Euler (for testing)
+            ! lam1_plus = exp_sigma*(nu_plus + sqrt(this%K))
+            ! lam1_minus = exp_sigma*(nu_minus + sqrt(this%K))
+
+            ! lam2_plus = exp_sigma*(nu_plus - sqrt(this%K))
+            ! lam2_minus = exp_sigma*(nu_minus - sqrt(this%K))
+
+
             char_speed(i) = max(abs(lam1_plus), abs(lam1_minus), &
                                 abs(lam2_plus), abs(lam2_minus))
 
@@ -155,6 +163,13 @@ module euler_mod
             ! Define fluxes for mu*nu evo
             mu_nu_flux_plus = exp_sigma*(mu_plus*nu_plus*nu_plus + exp_sigma2*this%K*mu_plus**(this%n/(this%n + 1.0_dp)))
             mu_nu_flux_minus = exp_sigma*(mu_minus*nu_minus*nu_minus + exp_sigma2*this%K*mu_minus**(this%n/(this%n + 1.0_dp)))
+
+
+            ! Classical Euler (for testing)
+            ! mu_flux_plus = mu_plus*nu_plus
+            ! mu_flux_minus = mu_minus*nu_minus
+            ! mu_nu_flux_plus = (mu_plus*nu_plus*nu_plus + this%K*mu_plus)
+            ! mu_nu_flux_minus = (mu_minus*nu_minus*nu_minus + this%K*mu_minus)
             
             ! Construct flux vector
             flux_F1_plus(i,1) = mu_flux_plus 
@@ -212,7 +227,6 @@ module euler_mod
         ! Initialise time derivative
         dudt(:,:) = 0.0_dp
 
-
         !#---------------------------------------
         !# Recover Primitives
         !#---------------------------------------
@@ -226,8 +240,8 @@ module euler_mod
         call linear_reconstruct(Nvar,cgrid,prims,prims_plus,prims_minus)
         
         ! Obtain reconstructed conservative variables
-        call conserved_to_primitive(this,cgrid,prims_plus,cons_plus)
-        call conserved_to_primitive(this,cgrid,prims_minus,cons_minus)
+        call primitive_to_conserved(this,cgrid,prims_plus,cons_plus)
+        call primitive_to_conserved(this,cgrid,prims_minus,cons_minus)
 
         !#---------------------------------------
         !# Compute Characteristic Speeds
@@ -237,7 +251,6 @@ module euler_mod
 
         this%CS_x = maxval(char_speed(0:Nx))
 
-
         !#---------------------------------------
         !# Construct the Fluxes
         !#---------------------------------------
@@ -245,7 +258,7 @@ module euler_mod
         call compute_flux_F1(this,cgrid,t,prims_plus,prims_minus,flux_F1_plus,flux_F1_minus)
 
 
-        call local_lax_friedrichs(cgrid,1,flux_F1_plus,flux_F1_minus,cons_plus,cons_minus,char_speed,flux_F1)
+        call local_lax_friedrichs(cgrid,2,flux_F1_plus,flux_F1_minus,cons_plus,cons_minus,char_speed,flux_F1)
 
         ! Update flux register
         this%flux(0:Nx,:) = flux_F1(0:Nx,:) 
@@ -258,7 +271,7 @@ module euler_mod
         dudt(1:Nx,1) = -1.0_dp/(dx)*(flux_F1(1:Nx,1) - flux_F1(0:Nx-1,1)) 
 
         ! mu*nu evolution
-        dudt(1:Nx,2) = -1.0_dp/(dx)*(flux_F1(1:Nx,2) - flux_F1(0:Nx-1,2)) - this%sigma*prims(:,1)*prims(:,2)
+        dudt(1:Nx,2) = -1.0_dp/(dx)*(flux_F1(1:Nx,2) - flux_F1(0:Nx-1,2)) - this%sigma*prims(1:Nx,1)*prims(1:Nx,2)
 
 
     end subroutine euler_compute_rhs
@@ -269,7 +282,7 @@ module euler_mod
         implicit none
         class(euler), intent(in) :: this
         type(grid), intent(in) :: cgrid
-        real(dp), intent(inout) :: u(1-cgrid%Ngz:cgrid%Nx+cgrid%Ngz,1)
+        real(dp), intent(inout) :: u(1-cgrid%Ngz:cgrid%Nx+cgrid%Ngz,this%Nvar)
         integer :: Nx, Ngz
 
         Nx = cgrid%Nx

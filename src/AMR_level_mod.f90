@@ -52,7 +52,7 @@ module AMR_level_mod
     !# Restriction Operator
     !#################################################
 
-    subroutine restrict_level(AMR_hierarchy,level)
+    subroutine restrict_level(AMR_hierarchy,level,threshold)
         !-----------------------------------------------------
         !! Updates parent grid with data from child and
         !! computes the local error for re-grdding process.
@@ -60,6 +60,7 @@ module AMR_level_mod
         implicit none
         type(AMR_level), intent(inout) :: AMR_hierarchy(0:)
         integer, intent(in) :: level
+        real(dp), intent(in) :: threshold
         real(dp) :: update_coarse
         integer :: i, k, Nx, Ngz, Nvar, parent_index, child_index
         ! real(dp), allocatable :: child_error_tmp(:,:)
@@ -112,14 +113,14 @@ module AMR_level_mod
         end do
 
         ! Update error flags for periodic BCs if necessary
-        if (any(AMR_hierarchy(level)%patches(1)%local_error(1:3) > 0.1_dp) .and. (AMR_hierarchy(level)%patches(1)%cgrid%grid_box%boundary_type(1))) then
+        if (any(AMR_hierarchy(level)%patches(1)%local_error(1:3) > threshold) .and. (AMR_hierarchy(level)%patches(1)%cgrid%grid_box%boundary_type(1))) then
 
             AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%local_error(&
             AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%cgrid%Nx-2:AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%cgrid%Nx) = 1e6_dp
             
         end if
 
-        if (any(AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%local_error(Nx-2:Nx) > 0.1_dp) .and. (AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%cgrid%grid_box%boundary_type(2))) then
+        if (any(AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%local_error(Nx-2:Nx) > threshold) .and. (AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%cgrid%grid_box%boundary_type(2))) then
 
             AMR_hierarchy(level)%patches(1)%local_error(1:3) = 1e6_dp
             
