@@ -181,6 +181,10 @@ module patch_mod
         allocate(child_patch%tl_current)
         allocate(child_patch%tl_previous)
 
+        ! Set child timelevel time
+        child_patch%tl_current%t = t0
+        child_patch%tl_previous%t = t0
+
         ! Set iterations
         child_patch%iterations = 0
 
@@ -222,12 +226,17 @@ module patch_mod
             end do
         end do
 
+        
+
 
         ! Set AMR level of child
         child_patch%level = parent%level + 1
 
         ! Assign parent's patch index
         child_patch%parent_index = parent%patch_index
+
+        ! Patch index - this is set by regridding routine!
+        child_patch%patch_index = 0 
 
         !Assign child indices/number of children
         allocate(child_patch%child_indices(0))

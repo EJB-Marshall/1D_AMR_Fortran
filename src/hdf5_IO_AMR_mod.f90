@@ -229,59 +229,59 @@ module hdf5_IO_AMR_mod
         soln_merged = AMR_hierarchy(1)%patches(1)%tl_current%soln(1:n_merge,:)
         grid_merged = AMR_hierarchy(1)%patches(1)%cgrid%coordinates_x(1:n_merge)
 
-        ! do i = 2, max_levels
-        !     do j = 1, AMR_hierarchy(i)%n_patches
+        do i = 2, max_levels
+            do j = 1, AMR_hierarchy(i)%n_patches
 
-        !         associate(p => AMR_hierarchy(i)%patches(j))
+                associate(p => AMR_hierarchy(i)%patches(j))
 
-        !         dx_fine    = p%cgrid%dx
-        !         old_size   = n_merge
+                dx_fine    = p%cgrid%dx
+                old_size   = n_merge
 
-        !         ! Find where this patch starts and ends in x_merged
-        !         insert_start = -1
-        !         insert_end   = -1
-        !         do k = 1, n_merge
-        !             if (grid_merged(k) > p%cgrid%x_min .and. insert_start == -1) then
-        !                 insert_start = k
-        !             end if
-        !             if (grid_merged(k) < p%cgrid%x_max) then
-        !                 insert_end = k
-        !             end if
-        !         end do
+                ! Find where this patch starts and ends in x_merged
+                insert_start = -1
+                insert_end   = -1
+                do k = 1, n_merge
+                    if (grid_merged(k) > p%cgrid%x_min .and. insert_start == -1) then
+                        insert_start = k
+                    end if
+                    if (grid_merged(k) < p%cgrid%x_max) then
+                        insert_end = k
+                    end if
+                end do
 
-        !         new_size = old_size - (insert_end - insert_start + 1) + p%cgrid%Nx
+                new_size = old_size - (insert_end - insert_start + 1) + p%cgrid%Nx
 
-        !         ! Number of coarse cells being replaced
-        !         base_start = insert_start
-        !         base_end   = insert_end
+                ! Number of coarse cells being replaced
+                base_start = insert_start
+                base_end   = insert_end
 
-        !         ! Build new merged arrays with fine data inserted
-        !         allocate(grid_tmp(new_size))
-        !         allocate(soln_tmp(new_size, Nvar))
+                ! Build new merged arrays with fine data inserted
+                allocate(grid_tmp(new_size))
+                allocate(soln_tmp(new_size, Nvar))
 
-        !         ! Copy left part unchanged
-        !         grid_tmp(1:base_start-1) = grid_merged(1:base_start-1)
-        !         soln_tmp(1:base_start-1, :) = soln_merged(1:base_start-1, :)
+                ! Copy left part unchanged
+                grid_tmp(1:base_start-1) = grid_merged(1:base_start-1)
+                soln_tmp(1:base_start-1, :) = soln_merged(1:base_start-1, :)
 
-        !         ! Insert fine patch data
-        !         do k = 1, p%cgrid%Nx
-        !             grid_tmp(base_start-1+k) = p%cgrid%coordinates_x(k)
-        !             soln_tmp(base_start-1+k, :) = p%tl_current%soln(k, :)
-        !         end do
+                ! Insert fine patch data
+                do k = 1, p%cgrid%Nx
+                    grid_tmp(base_start-1+k) = p%cgrid%coordinates_x(k)
+                    soln_tmp(base_start-1+k, :) = p%tl_current%soln(k, :)
+                end do
 
-        !         ! Copy right part unchanged
-        !         grid_tmp(base_start+p%cgrid%Nx:) = grid_merged(base_end+1:)
-        !         soln_tmp(base_start+p%cgrid%Nx:, :) = soln_merged(base_end+1:, :)
+                ! Copy right part unchanged
+                grid_tmp(base_start+p%cgrid%Nx:) = grid_merged(base_end+1:)
+                soln_tmp(base_start+p%cgrid%Nx:, :) = soln_merged(base_end+1:, :)
 
-        !         ! Replace merged arrays
-        !         call move_alloc(grid_tmp, grid_merged)
-        !         call move_alloc(soln_tmp, soln_merged)
-        !         n_merge = new_size
+                ! Replace merged arrays
+                call move_alloc(grid_tmp, grid_merged)
+                call move_alloc(soln_tmp, soln_merged)
+                n_merge = new_size
 
-        !         end associate
+                end associate
 
-        !     end do
-        ! end do
+            end do
+        end do
 
 
 

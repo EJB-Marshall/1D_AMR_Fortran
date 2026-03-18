@@ -93,6 +93,9 @@ module euler_mod
         exp_sigma = exp((1.0_dp-this%sigma)*t)
         exp_sigma2 = exp(3.0_dp*this%sigma*t/(1.0_dp + this%n))
 
+        ! exp_sigma = 1.0_dp
+        ! exp_sigma2 = 1.0_dp
+
         do i = 1-Ngz, Nx+Ngz
 
             mu_plus = prims_plus(i,1)
@@ -146,6 +149,9 @@ module euler_mod
         ! Define exp factors which are repeatedly used
         exp_sigma = exp((1.0_dp-this%sigma)*t)
         exp_sigma2 = exp(3.0_dp*this%sigma*t/(1.0_dp + this%n))
+
+        ! exp_sigma = 1.0_dp
+        ! exp_sigma2 = 1.0_dp
 
         do i = 1-Ngz, Nx+Ngz
 
