@@ -15,17 +15,17 @@ def compute_integral_abs(soln):
         
     return norm
 
-norm = []
-for i in range(0,np.shape(t)[0]):
-    soln_merged0 = Output['t_'+str(0)+'/soln_merged'][:,:].T
-    soln_merged = Output['t_'+str(i)+'/soln_merged'][:,:].T
-    consveration = compute_integral_abs(soln_merged-soln_merged0)
-    norm.append(consveration)
+# norm = []
+# for i in range(0,np.shape(t)[0]):
+#     soln_merged0 = Output['t_'+str(0)+'/soln_merged'][:,:].T
+#     soln_merged = Output['t_'+str(i)+'/soln_merged'][:,:].T
+#     consveration = compute_integral_abs(soln_merged-soln_merged0)
+#     norm.append(consveration)
 
-plt.plot(t,norm)
-plt.yscale('log')
-plt.tight_layout()
-plt.show()
+# plt.plot(t,norm)
+# plt.yscale('log')
+# plt.tight_layout()
+# plt.show()
 
 # i = 0
 

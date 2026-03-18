@@ -105,11 +105,11 @@ module euler_mod
             nu_minus = prims_minus(i,2)
 
             ! Compute characteristic speeds
-            lam1_plus = exp_sigma*(nu_plus + sqrt(exp_sigma2*this%n*this%K/(this%n + 1.0_dp)*mu_plus**(-1.0_dp/(this%n + 1.0_dp)) ))
-            lam1_minus = exp_sigma*(nu_minus + sqrt(exp_sigma2*this%n*this%K/(this%n + 1.0_dp)*mu_minus**(-1.0_dp/(this%n + 1.0_dp)) ))
+            lam1_plus = exp_sigma*(nu_plus + sqrt(exp_sigma2*(this%n+1.0_dp)*this%K/(this%n)*mu_plus**(1.0_dp/(this%n )) ))
+            lam1_minus = exp_sigma*(nu_minus + sqrt(exp_sigma2*(this%n+1.0_dp)*this%K/(this%n)*mu_minus**(1.0_dp/(this%n )) ))
 
-            lam2_plus = exp_sigma*(nu_plus - sqrt(exp_sigma2*this%n*this%K/(this%n + 1.0_dp)*mu_plus**(-1.0_dp/(this%n + 1.0_dp)) ))
-            lam2_minus = exp_sigma*(nu_minus - sqrt(exp_sigma2*this%n*this%K/(this%n + 1.0_dp)*mu_minus**(-1.0_dp/(this%n + 1.0_dp)) ))
+            lam2_plus = exp_sigma*(nu_plus - sqrt(exp_sigma2*(this%n+1.0_dp)*this%K/(this%n)*mu_plus**(1.0_dp/(this%n )) ))
+            lam2_minus = exp_sigma*(nu_minus - sqrt(exp_sigma2*(this%n+1.0_dp)*this%K/(this%n)*mu_minus**(1.0_dp/(this%n )) ))
 
             ! Classical Euler (for testing)
             ! lam1_plus = exp_sigma*(nu_plus + sqrt(this%K))
@@ -167,8 +167,8 @@ module euler_mod
             mu_flux_minus = exp_sigma*mu_minus*nu_minus
 
             ! Define fluxes for mu*nu evo
-            mu_nu_flux_plus = exp_sigma*(mu_plus*nu_plus*nu_plus + exp_sigma2*this%K*mu_plus**(this%n/(this%n + 1.0_dp)))
-            mu_nu_flux_minus = exp_sigma*(mu_minus*nu_minus*nu_minus + exp_sigma2*this%K*mu_minus**(this%n/(this%n + 1.0_dp)))
+            mu_nu_flux_plus = exp_sigma*(mu_plus*nu_plus*nu_plus + exp_sigma2*this%K*mu_plus**((this%n+1.0_dp)/(this%n)))
+            mu_nu_flux_minus = exp_sigma*(mu_minus*nu_minus*nu_minus + exp_sigma2*this%K*mu_minus**((this%n+1.0_dp)/(this%n)))
 
 
             ! Classical Euler (for testing)
