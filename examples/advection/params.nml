@@ -1,0 +1,17 @@
+&Grid_Params
+Nx = 150
+Ngz = 2
+/
+
+&Sim_Params
+t0 = 0.0
+tend = 10.0
+filename = 'output.hdf5'
+max_levels = 1
+/
+
+&Aux_Params
+aux1 = 0.0
+aux2 = 0.0
+aux3 = 0.0
+/
