@@ -61,7 +61,7 @@ module AMR_level_mod
         type(AMR_level), intent(inout) :: AMR_hierarchy(0:)
         integer, intent(in) :: level
         real(dp), intent(in) :: threshold
-        real(dp) :: update_coarse
+        real(dp) :: update_coarse, eps, max_soln
         integer :: i, k, Nx, Ngz, Nvar, parent_index, child_index
         ! real(dp), allocatable :: child_error_tmp(:,:)
 
@@ -102,7 +102,19 @@ module AMR_level_mod
             end do
 
             ! Estimate error using undivided central differences (Inspired by Clawpack)
-            child%local_error(1:Nx) = maxval(abs(child%tl_current%soln(2:Nx+1,:) - child%tl_current%soln(0:Nx-1,:)),2)
+            ! child%local_error(1:Nx) = maxval(abs(child%tl_current%soln(2:Nx+1,:) - child%tl_current%soln(0:Nx-1,:)),2)
+
+            ! Estimate error using normalised central differences (Inspired by Clawpack)
+            ! max_soln = max(maxval(abs(child%tl_current%soln(1:Nx,:))), 1.0e-10_dp)
+            ! child%local_error(1:Nx) = maxval(abs(child%tl_current%soln(2:Nx+1,:) - child%tl_current%soln(0:Nx-1,:)),2)/max_soln
+
+            ! Lohner Error Estimate (see page 325 of "An adaptive finite element scheme
+            ! for transient problems in CFD", Rainald Löhner, 1987 )
+            eps = 0.01_dp
+            child%local_error(1:Nx) = maxval(abs(child%tl_current%soln(2:Nx+1,:) - 2.0_dp*child%tl_current%soln(1:Nx,:) +  child%tl_current%soln(0:Nx-1,:))&
+                                        /(abs(child%tl_current%soln(2:Nx+1,:) - child%tl_current%soln(1:Nx,:)) + abs(child%tl_current%soln(1:Nx,:) - child%tl_current%soln(0:Nx-1,:)) &
+                                        + eps*( abs(child%tl_current%soln(2:Nx+1,:)) + 2.0_dp*abs(child%tl_current%soln(1:Nx,:)) + abs(child%tl_current%soln(0:Nx-1,:)))), 2)
+
 
             ! Use truncation error estimate
             ! child%local_error(1:Nx) = maxval(child_error_tmp(1:Nx,:),2)

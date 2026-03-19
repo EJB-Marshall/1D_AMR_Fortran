@@ -15,7 +15,7 @@ def compute_integral_abs(soln):
         
     return norm
 
-# norm = []
+norm = []
 # for i in range(0,np.shape(t)[0]):
 #     soln_merged0 = Output['t_'+str(0)+'/soln_merged'][:,:].T
 #     soln_merged = Output['t_'+str(i)+'/soln_merged'][:,:].T
@@ -43,6 +43,8 @@ for i in range(0,np.shape(t)[0]):
 
     soln_merged = Output['t_'+str(i)+'/soln_merged'][:,:].T
     grid_merged = Output['t_'+str(i)+'/grid_merged'][:]
+
+    print(np.shape(soln_merged[:,1]))
 
     plt.plot(grid_merged,soln_merged[:,1],'.',markersize = 1.5)
     # plt.plot(grid_merged,soln_merged[:,0])

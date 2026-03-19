@@ -310,7 +310,7 @@ module AMR_timestepping_mod
             allocate(y0, k_tmp,mold=patch%tl_previous%soln)  
             y0(:,:) = patch%tl_previous%soln
             
-            call patch%system%compute_rhs(t0,patch%tl_current%soln ,patch%cgrid,k_tmp(:,:))
+            call patch%system%compute_rhs(t0+0.5_dp*dt,patch%tl_current%soln ,patch%cgrid,k_tmp(:,:))
             patch%tl_current%soln = y0(:,:) + 0.5_dp*dt*k_tmp(:,:) ! Use tl_current to store substep stages
             patch%RK_tmp(:,:) = patch%RK_tmp(:,:) + dt*(1.0_dp/3.0_dp * k_tmp(:,:)) ! Use RK_tmp to accumulate weighted sum for final update
             deallocate(y0,k_tmp)
@@ -372,7 +372,7 @@ module AMR_timestepping_mod
             allocate(y0,k_tmp, mold=patch%tl_previous%soln)  
             y0(:,:) = patch%tl_previous%soln
             
-            call patch%system%compute_rhs(t0,patch%tl_current%soln ,patch%cgrid,k_tmp(:,:))
+            call patch%system%compute_rhs(t0+0.5_dp*dt,patch%tl_current%soln ,patch%cgrid,k_tmp(:,:))
             patch%tl_current%soln = y0(:,:) + dt*k_tmp(:,:) ! Use tl_current to store substep stages
             patch%RK_tmp(:,:) = patch%RK_tmp(:,:) + dt*(1.0_dp/3.0_dp * k_tmp(:,:)) ! Use RK_tmp to accumulate weighted sum for final update
             deallocate(y0,k_tmp)
@@ -434,7 +434,7 @@ module AMR_timestepping_mod
             allocate(y0,k_tmp, mold=patch%tl_previous%soln)  
             y0(:,:) = patch%tl_previous%soln
             
-            call patch%system%compute_rhs(t0,patch%tl_current%soln ,patch%cgrid,k_tmp(:,:))
+            call patch%system%compute_rhs(t0+dt,patch%tl_current%soln ,patch%cgrid,k_tmp(:,:))
             patch%RK_tmp(:,:) = patch%RK_tmp(:,:) + dt*(1.0_dp/6.0_dp * k_tmp(:,:)) ! Use RK_tmp to accumulate weighted sum for final update
             deallocate(y0,k_tmp)
 
@@ -456,6 +456,27 @@ module AMR_timestepping_mod
             end associate
         end do
 
+        ! Update periodic BCs for external boundary patches - recall that tl_current holds current RK substep
+        if ((AMR_hierarchy(level)%patches(1)%cgrid%grid_box%boundary_type(1))) then
+
+            Nx_tmp = AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%cgrid%Nx
+            Ngz_tmp = AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%cgrid%Ngz
+
+            AMR_hierarchy(level)%patches(1)%tl_current%soln(:0,:) &
+                = AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%tl_current%soln(Nx_tmp-Ngz_tmp+1:Nx_tmp,:)
+
+        end if
+
+        if ((AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%cgrid%grid_box%boundary_type(2))) then
+            
+            Nx_tmp = AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%cgrid%Nx
+            Ngz_tmp = AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%cgrid%Ngz
+
+            AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%tl_current%soln(Nx_tmp+1:Nx_tmp+Ngz_tmp,:) &
+                    = AMR_hierarchy(level)%patches(1)%tl_current%soln(1:Ngz_tmp,:)
+
+        end if
+
 
         !---------------------------------
         ! Update time, iterations etc.
@@ -463,14 +484,14 @@ module AMR_timestepping_mod
 
         do i = 1, AMR_hierarchy(level)%n_patches
 
-            associate(current_patch => AMR_hierarchy(level)%patches(i))
+            associate(patch => AMR_hierarchy(level)%patches(i))
 
             ! Update time after timestep
-            current_patch%tl_current%t = current_patch%tl_current%t + dt
-            current_patch%t = current_patch%t + dt
+            patch%tl_current%t = patch%tl_current%t + dt
+            patch%t = patch%t + dt
 
             ! Update patch iterations
-            current_patch%iterations = current_patch%iterations + iteration_steps(level)
+            patch%iterations = patch%iterations + iteration_steps(level)
 
             end associate
 

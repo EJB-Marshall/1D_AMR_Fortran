@@ -106,15 +106,15 @@ module AMR_simulation_mod
             steps = steps + 1
 
             ! Iterate regrid counter
-            ! this%regrid_count = this%regrid_count + 1
-            this%regrid_count = 1
+            this%regrid_count = this%regrid_count + 1
+            ! this%regrid_count = 1
 
 
             ! Evolve in time using Berger-Oliger recursive timestepping
             call this%evolve_one_step(0,dt)
             this%t0 = this%t0 + dt
 
-            if (this%regrid_count == 4) then
+            if (this%regrid_count == 10) then
                 this%regrid_count = 0
             end if
 
