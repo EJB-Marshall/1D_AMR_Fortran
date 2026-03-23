@@ -5,12 +5,12 @@ Ngz = 2
 
 &Sim_Params
 t0 = 0.000000000000000e+00
-tend = 4.000000000000000e+00
-filename = 'output.hdf5'
-max_levels = 2
+tend = 7.000000000000000e+00
+filename = 'test.hdf5'
+max_levels = 8
 /
 &Aux_Params
 aux1 = 2.000000000000000e-01
-aux2 = 4.500000000000000e+00
-aux3 = 5.000000000000000e-01
+aux2 = 3.000000000000000e+00
+aux3 = 7.000000000000000e-01
 /

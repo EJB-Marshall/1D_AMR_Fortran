@@ -7,25 +7,38 @@ Output = h5py.File('./HDF_Files/output.hdf5', 'r')
 t = Output['Time'][:]
 
 
-def compute_integral_abs(soln):
+def compute_interfaces(grid):
+    interfaces = np.zeros((np.shape(grid)[0]+1))
+    interfaces[0] = 0
+    for i in range(np.shape(grid)[0]):
 
-    dx = (2*np.pi-0.0)/400
-    print(np.shape(soln))
-    norm = np.abs(dx*np.sum(soln[:,0]))
+        dx_half = grid[i]-interfaces[i]
+        interfaces[i+1] = grid[i] + dx_half
+
+    return interfaces
+
+
+def compute_integral_abs(soln,grid):
+
+    interfaces = compute_interfaces(grid)
+    dx = np.diff(interfaces) # Array of cell sizes
+
+    norm = np.abs(np.sum(dx*soln[:,0]))
         
     return norm
 
 norm = []
-# for i in range(0,np.shape(t)[0]):
-#     soln_merged0 = Output['t_'+str(0)+'/soln_merged'][:,:].T
-#     soln_merged = Output['t_'+str(i)+'/soln_merged'][:,:].T
-#     consveration = compute_integral_abs(soln_merged-soln_merged0)
-#     norm.append(consveration)
+for i in range(0,np.shape(t)[0]):
+    soln_merged0 = Output['t_'+str(0)+'/soln_merged'][:,:].T
+    soln_merged = Output['t_'+str(i)+'/soln_merged'][:,:].T
+    grid_merged = Output['t_'+str(i)+'/grid_merged'][:]
+    conservation = compute_integral_abs(soln_merged,grid_merged)
+    norm.append(conservation)
 
-# plt.plot(t,norm)
+plt.plot(t,norm)
 # plt.yscale('log')
-# plt.tight_layout()
-# plt.show()
+plt.tight_layout()
+plt.show()
 
 # i = 0
 

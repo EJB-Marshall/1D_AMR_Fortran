@@ -20,7 +20,7 @@ module euler_initial_data_mod
             patches%tl_current%soln(i,1) = 1.0_dp
 
             ! Initialise velocity to sin function
-            patches%tl_current%soln(i,2) = 0.01_dp*sin(patches%cgrid%coordinates_x(i))
+            patches%tl_current%soln(i,2) = 1.0_dp*sin(patches%cgrid%coordinates_x(i))
 
             ! patches%tl_current%soln(i,:) = 1.0_dp*exp(-20_dp*(patches%cgrid%coordinates_x(i)-patches%cgrid%x_max/4)**2)
 

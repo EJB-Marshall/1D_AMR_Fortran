@@ -73,7 +73,7 @@ call create_AMR_hierarchy(AMR_hierarchy,shadow_patch,base_patch,max_levels)
 !#######################################
 
 !Initialise simulation
-call initialise_AMR_simulation(AMR_hierarchy,0.25_dp,t0,tend,filename,max_levels,0.05_dp,euler_AMR_simulation)
+call initialise_AMR_simulation(AMR_hierarchy,0.25_dp,t0,tend,filename,max_levels,0.01_dp,euler_AMR_simulation)
 
 ! Evolvd system
 call euler_AMR_simulation%evolve()
