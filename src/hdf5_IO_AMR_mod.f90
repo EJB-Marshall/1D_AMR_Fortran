@@ -3,6 +3,7 @@ module hdf5_IO_AMR_mod
     use patch_mod
     use read_parameters_mod, only: aux1, aux2, aux3 
     use AMR_level_mod
+    use compute_norms_mod
     use hdf5
     implicit none
 
@@ -99,10 +100,10 @@ module hdf5_IO_AMR_mod
 
     subroutine write_AMR_timestep(AMR_hierarchy, t, max_levels)
         implicit none
-        type(AMR_level), intent(in) :: AMR_hierarchy(0:)
+        type(AMR_level), intent(inout) :: AMR_hierarchy(0:)
         real(dp), intent(in) :: t
         integer, intent(in) :: max_levels
-        real(dp), allocatable :: grid_merged(:), soln_merged(:,:)
+        real(dp), allocatable :: grid_merged(:), soln_merged(:,:), norm(:)
         integer(hid_t) :: time_group_id, level_group_id, patch_group_id, &
                         dspace_id, dset_id, attr_space_id, attr_id
         integer(hsize_t) :: dims2(2), dims1(1), scalar_dims(1)
@@ -126,7 +127,7 @@ module hdf5_IO_AMR_mod
         end do
 
         ! Construct merged grid/solution
-        call construct_finest_solution(AMR_hierarchy, max_levels, &
+        call construct_finest_solution(AMR_hierarchy, max_levels, 0,&
                                     soln_merged, grid_merged, n_merge)
 
         Nvar = AMR_hierarchy(1)%patches(1)%system%Nvar
@@ -151,6 +152,38 @@ module hdf5_IO_AMR_mod
         call h5dclose_f(dset_id, error)
         call h5sclose_f(dspace_id, error)
 
+        ! Compute L2 norm
+        call compute_l2_norm(grid_merged,soln_merged,norm)
+
+        ! L2 norm dataset
+        dims1 = [int(Nvar, hsize_t)]
+        call h5screate_simple_f(1, dims1, dspace_id, error)
+        call h5dcreate_f(time_group_id, 'L2_norm', H5T_NATIVE_DOUBLE, &
+                        dspace_id, dset_id, error)
+        call h5dwrite_f(dset_id, H5T_NATIVE_DOUBLE, norm, dims1, error)
+        call h5dclose_f(dset_id, error)
+        call h5sclose_f(dspace_id, error)
+
+
+        ! Compute merged solution array for third derivative
+        call construct_finest_solution(AMR_hierarchy, max_levels, 3,&
+                                    soln_merged, grid_merged, n_merge)
+
+
+        ! Compute L2 norm of third derivative
+        call compute_l2_norm(grid_merged,soln_merged,norm)
+
+        ! L2 norm of third derivative dataset
+        dims1 = [int(Nvar, hsize_t)]
+        call h5screate_simple_f(1, dims1, dspace_id, error)
+        call h5dcreate_f(time_group_id, 'L2_FD3_norm', H5T_NATIVE_DOUBLE, &
+                        dspace_id, dset_id, error)
+        call h5dwrite_f(dset_id, H5T_NATIVE_DOUBLE, norm, dims1, error)
+        call h5dclose_f(dset_id, error)
+        call h5sclose_f(dspace_id, error)
+
+
+        ! Update time array
         call append_time(t)
         nt_written = nt_written + 1
 
@@ -198,94 +231,6 @@ module hdf5_IO_AMR_mod
 
     end subroutine close_hdf
 
-
-
-    !####################################################
-    !# Construct Finest Solution at Timestep
-    !####################################################
-
-    subroutine construct_finest_solution(AMR_hierarchy,max_levels, soln_merged, grid_merged, n_merge)
-        implicit none
-        type(AMR_level), intent(in) :: AMR_hierarchy(0:)
-        integer, intent(in) :: max_levels
-        real(dp), allocatable, intent(out) :: soln_merged(:,:)
-        real(dp), allocatable, intent(out) :: grid_merged(:)
-        integer, intent(out) :: n_merge
-        real(dp), allocatable :: soln_tmp(:,:)
-        real(dp), allocatable :: grid_tmp(:)
-        integer :: Nvar
-        integer :: i, j, k
-        integer :: old_size, new_size, base_start, base_end, &
-                    insert_start, insert_end
-        real(dp) :: dx_fine
-
-        n_merge = AMR_hierarchy(1)%patches(1)%cgrid%Nx
-        Nvar= AMR_hierarchy(1)%patches(1)%system%Nvar
-
-        ! Begin with base level
-        allocate(soln_merged(1:n_merge,Nvar))
-        allocate(grid_merged(1:n_merge))
-
-        soln_merged = AMR_hierarchy(1)%patches(1)%tl_current%soln(1:n_merge,:)
-        grid_merged = AMR_hierarchy(1)%patches(1)%cgrid%coordinates_x(1:n_merge)
-
-        do i = 2, max_levels
-            do j = 1, AMR_hierarchy(i)%n_patches
-
-                associate(p => AMR_hierarchy(i)%patches(j))
-
-                dx_fine    = p%cgrid%dx
-                old_size   = n_merge
-
-                ! Find where this patch starts and ends in x_merged
-                insert_start = -1
-                insert_end   = -1
-                do k = 1, n_merge
-                    if (grid_merged(k) > p%cgrid%x_min .and. insert_start == -1) then
-                        insert_start = k
-                    end if
-                    if (grid_merged(k) < p%cgrid%x_max) then
-                        insert_end = k
-                    end if
-                end do
-
-                new_size = old_size - (insert_end - insert_start + 1) + p%cgrid%Nx
-
-                ! Number of coarse cells being replaced
-                base_start = insert_start
-                base_end   = insert_end
-
-                ! Build new merged arrays with fine data inserted
-                allocate(grid_tmp(new_size))
-                allocate(soln_tmp(new_size, Nvar))
-
-                ! Copy left part unchanged
-                grid_tmp(1:base_start-1) = grid_merged(1:base_start-1)
-                soln_tmp(1:base_start-1, :) = soln_merged(1:base_start-1, :)
-
-                ! Insert fine patch data
-                do k = 1, p%cgrid%Nx
-                    grid_tmp(base_start-1+k) = p%cgrid%coordinates_x(k)
-                    soln_tmp(base_start-1+k, :) = p%tl_current%soln(k, :)
-                end do
-
-                ! Copy right part unchanged
-                grid_tmp(base_start+p%cgrid%Nx:) = grid_merged(base_end+1:)
-                soln_tmp(base_start+p%cgrid%Nx:, :) = soln_merged(base_end+1:, :)
-
-                ! Replace merged arrays
-                call move_alloc(grid_tmp, grid_merged)
-                call move_alloc(soln_tmp, soln_merged)
-                n_merge = new_size
-
-                end associate
-
-            end do
-        end do
-
-
-
-    end subroutine construct_finest_solution
 
 
 end module hdf5_IO_AMR_mod

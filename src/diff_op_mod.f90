@@ -46,7 +46,9 @@ module diff_op_mod
     ! Second-Order Central Stencil for 3rd Derivative 
     !----------------------------------------------------
 
-    subroutine FD3_C2(dx,Nx,Ngz,u,du)
+    ! Warning: This function is only used for saving norm of third derivative right now!
+    ! Needs modification to use in PDEs etc.!
+    subroutine FD3_C2(dx,Nx,Ngz,Nvar,u,du)
         ! Inputs:            
         ! dx - The spatial step size, real(dp)
         ! Nx - The number of grid points, integer
@@ -56,9 +58,9 @@ module diff_op_mod
         ! du - The derivative, real(dp) dimension(1,1-Ngz:Nx+Ngz)
         implicit none
         real(dp), intent(in) :: dx 
-        integer, intent(in) :: Nx, Ngz 
-        real(dp), intent(in) :: u(1-Ngz:Nx+Ngz,1)
-        real(dp), intent(out) :: du(1-Ngz:Nx+Ngz,1)
+        integer, intent(in) :: Nx, Ngz, Nvar
+        real(dp), intent(inout) :: u(1-Ngz:Nx+Ngz,Nvar)
+        real(dp), intent(out) :: du(1:Nx,Nvar)
 
         ! Initialise derivative array
         du(:,:) = 0.0_dp

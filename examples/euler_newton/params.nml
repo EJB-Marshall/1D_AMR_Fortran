@@ -1,16 +1,16 @@
 &Grid_Params
-Nx = 3200
+Nx = 800
 Ngz = 2
 /
 
 &Sim_Params
 t0 = 0.000000000000000e+00
-tend = 1.200000000000000e+02
-filename = 'test_N3200_K02_nparam3_sigma075_A0001.hdf5'
+tend = 2.000000000000000e+01
+filename = 'test_normratio_n30.hdf5'
 max_levels = 1
 /
 &Aux_Params
 aux1 = 2.000000000000000e-01
-aux2 = 3.000000000000000e+00
+aux2 = 3.000000000000000e+01
 aux3 = 7.500000000000000e-01
 /
