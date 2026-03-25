@@ -453,6 +453,13 @@ module AMR_timestepping_mod
             patch%tl_current%soln = patch%RK_tmp(:,:)
             patch%RK_tmp = 0.0_dp
 
+            ! Update boundaries
+            call patch%system%apply_BCs(patch%cgrid,patch%tl_current%soln) ! Update external boundaries
+            if (level > 1) then
+                tplus = 1.0_dp
+                call interpolate_child_boundary(parent, patch, tplus, iteration_steps, level, patch%tl_current%soln)
+            end if
+
             end associate
         end do
 
