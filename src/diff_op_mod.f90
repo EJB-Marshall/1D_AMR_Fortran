@@ -65,8 +65,21 @@ module diff_op_mod
         ! Initialise derivative array
         du(:,:) = 0.0_dp
 
-        ! Compute derivative
-        du(1:Nx,:) = (-0.5_dp*u(-1:Nx-2,:)  + u(0:Nx-1,:) - u(2:Nx+1,:) + 0.5_dp*u(3:Nx+2,:))/(dx**(3))
+        ! Centred stencil in interior
+        du(3:Nx-2,:) = (-0.5_dp*u(1:Nx-4,:)  + u(2:Nx-3,:) - u(4:Nx-1,:) + 0.5_dp*u(5:Nx,:))/(dx**(3))
+
+        ! One-sided stencils at boundary
+        du(1,:) = (-(5.0_dp)/(2.0_dp)*u(1,:)  + 9.0_dp*u(2,:) - 12.0_dp*u(3,:)&
+                     + 7.0_dp*u(4,:) -(3.0_dp)/(2.0_dp)*u(5,:))/(dx**(3))
+
+        du(2,:) = (-(5.0_dp)/(2.0_dp)*u(2,:)  + 9.0_dp*u(3,:) - 12.0_dp*u(4,:)&
+                     + 7.0_dp*u(5,:) -(3.0_dp)/(2.0_dp)*u(6,:))/(dx**(3))
+
+        du(Nx-1,:) = ((5.0_dp)/(2.0_dp)*u(Nx-1,:)  - 9.0_dp*u(Nx-2,:) + 12.0_dp*u(Nx-3,:)&
+                     - 7.0_dp*u(Nx-4,:) +(3.0_dp)/(2.0_dp)*u(Nx-5,:))/(dx**(3))
+
+        du(Nx,:) = ((5.0_dp)/(2.0_dp)*u(Nx,:)  - 9.0_dp*u(Nx-1,:) + 12.0_dp*u(Nx-2,:)&
+                     - 7.0_dp*u(Nx-3,:) +(3.0_dp)/(2.0_dp)*u(Nx-4,:))/(dx**(3))
 
     
     end subroutine FD3_C2

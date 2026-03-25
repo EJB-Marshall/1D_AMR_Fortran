@@ -1,5 +1,5 @@
 &Grid_Params
-Nx = 800
+Nx = 400
 Ngz = 2
 /
 
@@ -7,7 +7,7 @@ Ngz = 2
 t0 = 0.000000000000000e+00
 tend = 2.000000000000000e+01
 filename = 'test_normratio_n30.hdf5'
-max_levels = 1
+max_levels = 3
 /
 &Aux_Params
 aux1 = 2.000000000000000e-01

@@ -103,6 +103,7 @@ module compute_norms_mod
                     ! soln_tmp(base_start-1+k, :) = p%tl_current%soln(k, :)
                     soln_tmp(base_start-1+k, :) = p_soln(k, :)
                 end do
+                deallocate(p_soln)
 
                 ! Copy right part unchanged
                 grid_tmp(base_start+p%cgrid%Nx:) = grid_merged(base_end+1:)
@@ -143,6 +144,12 @@ module compute_norms_mod
             ! For a non-uniform grid, dx can change cell by cell
             ! so we must compute the size of each cell from its boundary locations
             norm = norm + (interfaces_merged(i+1)-interfaces_merged(i))*soln_merged(i,:)**(2)
+
+            ! if (interfaces_merged(i+1)-interfaces_merged(i) < 1e-14_dp) then
+            !     print *, "Adjacent interfaces at same location!"
+            !     print *, "Terminating solution"
+            !     stop
+            ! end if
 
         end do
 
