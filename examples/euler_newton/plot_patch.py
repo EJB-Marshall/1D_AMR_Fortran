@@ -3,7 +3,7 @@ from matplotlib import pyplot as plt
 import h5py
 
 
-Output = h5py.File('./HDF_Files/output.hdf5', 'r')
+Output = h5py.File('./HDF_Files/test_N800_K02_nparam3_sigma075.hdf5', 'r')
 t = Output['Time'][:]
 
 
@@ -57,9 +57,9 @@ for i in range(0,np.shape(t)[0]):
     soln_merged = Output['t_'+str(i)+'/soln_merged'][:,:].T
     grid_merged = Output['t_'+str(i)+'/grid_merged'][:]
 
-    print(np.shape(soln_merged[:,1]))
+    # print(np.shape(soln_merged[:,1]))
 
-    plt.plot(grid_merged,soln_merged[:,1],'.',markersize = 1.5)
+    plt.plot(grid_merged,soln_merged[:,0],'.',markersize = 1.5)
     # plt.plot(grid_merged,soln_merged[:,0])
     # plt.ylim([-0.1,1.5])
     plt.title(t[i])

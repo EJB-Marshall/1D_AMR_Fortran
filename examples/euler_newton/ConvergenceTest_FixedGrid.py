@@ -202,7 +202,7 @@ file_names = ['Convergence_N400_K02_Nparam3_Sigma07_A1.hdf5','Convergence_N800_K
 for k in range(len(file_names)):
     Output = h5py.File('./HDF_Files/'+file_names[k], 'r')
 
-    time = 20 
+    time = 1
     Var = 1
     t = Output['Time'][:]
     grid_merged = Output['t_'+str(time)+'/grid_merged'][:]
@@ -213,7 +213,6 @@ for k in range(len(file_names)):
     grid_list.append(grid_merged)
     convergence_list.append(solution_merged[:,Var])
     dx_list.append(dx)
-
 
 
 ### Compute restricted high resolution run
