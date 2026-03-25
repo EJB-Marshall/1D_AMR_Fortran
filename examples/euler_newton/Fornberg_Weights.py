@@ -35,7 +35,7 @@ def compute_l2_norm(soln,grid):
 
 norm_ratio_list = []
 
-Output_AMR = h5py.File('./HDF_Files/test_N800_K02_nparam30_sigma075.hdf5', 'r')
+Output_AMR = h5py.File('./HDF_Files/test_N3200_K02_nparam3_sigma075_A0001.hdf5', 'r')
 t = Output_AMR['Time'][:]
 
 for time in range(0,np.shape(t)[0],30):
@@ -137,5 +137,5 @@ plt.plot(t[::30],norm_ratio_list)
 plt.yscale('log')
 plt.ylabel(r'$\frac{\|(\mu,\nu)\|_{3}}{\|(\mu,\nu)\|_{0}}(t)/\frac{\|(\mu,\nu)\|_{3}}{\|(\mu,\nu)\|_{0}}(0)$')
 plt.xlabel(r'$\tau$')
-plt.title(r'$N = 800$, $K=0.2$, $n = 30$, $\alpha = 0.75$')
+plt.title(r'$N = 3200$, $K=0.2$, $n = 3$, $\alpha = 0.75$, $\epsilon = 0.001$')
 plt.show()
