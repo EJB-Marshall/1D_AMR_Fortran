@@ -114,7 +114,7 @@ module AMR_simulation_mod
             call this%evolve_one_step(0,dt)
             this%t0 = this%t0 + dt
 
-            ! if (this%regrid_count == 10) then
+            ! if (this%regrid_count == 4) then
             !     this%regrid_count = 0
             ! end if
 

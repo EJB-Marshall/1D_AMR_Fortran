@@ -108,9 +108,9 @@ module AMR_level_mod
             ! max_soln = max(maxval(abs(child%tl_current%soln(1:Nx,:))), 1.0e-10_dp)
             ! child%local_error(1:Nx) = maxval(abs(child%tl_current%soln(2:Nx+1,:) - child%tl_current%soln(0:Nx-1,:)),2)/max_soln
 
-            ! Lohner Error Estimate (see page 325 of "An adaptive finite element scheme
+            ! Löhner Error Estimate (see page 325 of "An adaptive finite element scheme
             ! for transient problems in CFD", Rainald Löhner, 1987 )
-            eps = 0.01_dp
+            eps = 0.001_dp
             child%local_error(1:Nx) = maxval(abs(child%tl_current%soln(2:Nx+1,:) - 2.0_dp*child%tl_current%soln(1:Nx,:) +  child%tl_current%soln(0:Nx-1,:))&
                                         /(abs(child%tl_current%soln(2:Nx+1,:) - child%tl_current%soln(1:Nx,:)) + abs(child%tl_current%soln(1:Nx,:) - child%tl_current%soln(0:Nx-1,:)) &
                                         + eps*( abs(child%tl_current%soln(2:Nx+1,:)) + 2.0_dp*abs(child%tl_current%soln(1:Nx,:)) + abs(child%tl_current%soln(0:Nx-1,:)))), 2)
