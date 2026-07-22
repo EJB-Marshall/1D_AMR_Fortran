@@ -200,33 +200,33 @@ module AMR_simulation_mod
         !------------------------- START NOT PERIODIC BC RK LOOP --------------------------------------
 
         ! First, we evolve all patches at this level
-        ! do i = 1, this%AMR_hierarchy(level)%n_patches
+        do i = 1, this%AMR_hierarchy(level)%n_patches
 
-        !     associate(current_patch =>this%AMR_hierarchy(level)%patches(i))
+            associate(current_patch =>this%AMR_hierarchy(level)%patches(i))
 
-        !     ! Switch timelevels (i.e. tl_current is now tl_previous and vice versa)
-        !     call current_patch%swap_timelevels()
-        !     current_patch%dt = dt
+            ! Switch timelevels (i.e. tl_current is now tl_previous and vice versa)
+            call current_patch%swap_timelevels()
+            current_patch%dt = dt
 
-        !     ! Update solution using Runge Kutta routine
-        !     call rk4_AMR(this%AMR_hierarchy, i, dt, level, this%iteration_steps)
+            ! Update solution using Runge Kutta routine
+            call rk4_AMR(this%AMR_hierarchy, i, dt, level, this%iteration_steps)
 
-        !     ! Update time after a single timestep
-        !     current_patch%tl_current%t = current_patch%tl_current%t + dt
-        !     current_patch%t = current_patch%t + dt
+            ! Update time after a single timestep
+            current_patch%tl_current%t = current_patch%tl_current%t + dt
+            current_patch%t = current_patch%t + dt
 
-        !     ! Update patch iterations
-        !     current_patch%iterations = current_patch%iterations + this%iteration_steps(level)
+            ! Update patch iterations
+            current_patch%iterations = current_patch%iterations + this%iteration_steps(level)
 
-        !     end associate
+            end associate
 
-        ! end do
+        end do
 
         !------------------------- END NOT PERIODIC BC RK LOOP -----------------------------------------
 
         !------------------------- START PERIODIC BC RK LOOP --------------------------------------
 
-        call rk4_AMR_level(this%AMR_hierarchy,dt,level,this%iteration_steps)
+        ! call rk4_AMR_level(this%AMR_hierarchy,dt,level,this%iteration_steps)
 
 
         !------------------------- END PERIODIC BC RK LOOP -----------------------------------------
@@ -252,7 +252,7 @@ module AMR_simulation_mod
                 call restrict_level(this%AMR_hierarchy,level,this%threshold)
 
                 ! Reflux boundaries
-                call reflux_boundaries(this%AMR_hierarchy,level)
+                ! call reflux_boundaries(this%AMR_hierarchy,level)
 
                 ! Currently need to regrid every time levels are synchronised otherwise conservation is lost
                 ! Need to figure out what is causing this...

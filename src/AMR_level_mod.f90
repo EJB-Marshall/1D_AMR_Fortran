@@ -556,7 +556,7 @@ module AMR_level_mod
                 end associate
             end do
 
-            ! Check that on child grids were orphaned
+            ! Check that no child grids were orphaned
             if (child%parent_index == 0) then
                 print *, "During update_parent_of_child:"
                 print *, "Grandchild grid orphaned at level ", level+1, " patch ", j
@@ -660,13 +660,13 @@ module AMR_level_mod
         ! without interpolating from parent grids. This would also be necessary to preserve discrete conservation
 
         ! For non-periodic BCs:
-        ! do_left = .not.(child%cgrid%grid_box%boundary_type(1))
-        ! do_right = .not.(child%cgrid%grid_box%boundary_type(2))
+        do_left = .not.(child%cgrid%grid_box%boundary_type(1))
+        do_right = .not.(child%cgrid%grid_box%boundary_type(2))
 
 
         ! For periodic BCs:
-        do_left = .True.
-        do_right = .True.
+        ! do_left = .True.
+        ! do_right = .True.
 
 
 
