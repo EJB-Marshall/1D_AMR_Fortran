@@ -2,7 +2,7 @@ module euler_mod
     use real_type_mod, only: dp
     use pde_system_mod
     use diff_op_mod
-    use read_parameters_mod, only: Nx, Ngz, aux1, aux2
+    use read_parameters_mod, only: aux1, aux2
     implicit none
     real(dp), parameter :: pi = acos(-1.0_dp)
 
@@ -32,7 +32,7 @@ module euler_mod
         implicit none
         class(euler), intent(inout) :: this
 
-        this%Nvar = 1 ! Number of variables
+        this%Nvar = 2 ! Number of variables
         this%CS_x = 1.0_dp
         ! allocate(this%bdy_flux(1:,this%Nvar)) ! Allocate bdy flux for flux register corrections
         this%K = aux1
@@ -52,7 +52,7 @@ module euler_mod
 
         K = this%K
 
-        do i = 1-Ngz,Nx+Ngz
+        do i = 1-cgrid%Ngz,cgrid%Nx+cgrid%Ngz
 
             tau = cons(i,1)
             S = cons(i,2)
@@ -82,7 +82,7 @@ module euler_mod
 
         K = this%K
 
-        do i = 1-Ngz, Nx+Ngz
+        do i = 1-cgrid%Ngz,cgrid%Nx+cgrid%Ngz
 
             mu = prims(i,1)
             w = prims(i,2)
@@ -111,7 +111,7 @@ module euler_mod
 
         K = this%K
 
-        do i = 1-Ngz, Nx+Ngz
+        do i = 1-cgrid%Ngz,cgrid%Nx+cgrid%Ngz
 
             w_plus = prims_plus(i,2)
             w_minus = prims_minus(i,2)
@@ -142,7 +142,7 @@ module euler_mod
 
         K = this%K
 
-        do i = 1-Ngz, Nx+Ngz
+        do i = 1-cgrid%Ngz,cgrid%Nx+cgrid%Ngz
 
             mu_plus = prims_plus(i,1)
             w_plus = prims_plus(i,2)
@@ -176,7 +176,7 @@ module euler_mod
 
         K = this%K
 
-        do i = 1-Ngz, Nx+Ngz
+        do i = 1-cgrid%Ngz,cgrid%Nx+cgrid%Ngz
 
             mu_plus = prims_plus(i,1)
             mu_minus = prims_minus(i,1)
@@ -292,11 +292,11 @@ module euler_mod
 
         
         dudt(1:Nx,1) = -3.0_dp/(coords_interfaces(1:Nx)**3 - coords_interfaces(0:Nx-1)**3)*(flux_F1(1:Nx,1) - flux_F1(0:Nx-1,1)) &
-                        + ((3.0_dp*K - 1.0_dp)*(1.0_dp + K)*sigma)/(kappa*t)*Gamma2*mu*w**2
+                        + ((3.0_dp*K - 1.0_dp)*(1.0_dp + K)*sigma)/(kappa*t)*Gamma2(1:Nx)*mu(1:Nx)*w(1:Nx)**2
 
         dudt(1:Nx,2) = -3.0_dp/(coords_interfaces(1:Nx)**3 - coords_interfaces(0:Nx-1)**3)*(flux_F1(1:Nx,2) - flux_F1(0:Nx-1,2)) &
                         - 1.0_dp/(dx)*(flux_pressure(1:Nx) - flux_pressure(0:Nx-1)) &
-                        + ((3.0_dp*K - 1.0_dp)*(1.0_dp + K)*sigma)/(kappa*t)*Gamma2*mu*w
+                        + ((3.0_dp*K - 1.0_dp)*(1.0_dp + K)*sigma)/(kappa*t)*Gamma2(1:Nx)*mu(1:Nx)*w(1:Nx)
 
 
     end subroutine euler_compute_rhs
@@ -328,7 +328,7 @@ module euler_mod
         ! Outflow BCs
         !-------------------------
 
-        do i = 1, Ngz
+        do i = 1, cgrid%Ngz
             ! Right Boundary
             u(Nx+i,:) = u(Nx,:)
 
@@ -340,11 +340,11 @@ module euler_mod
         ! Spherical Symmetry BCs
         !-------------------------
         ! tau is even at the origin, S is odd
-        do i = 1, Ngz
+        do i = 1, cgrid%Ngz
 
             !# Left Boundary
             u(1-i,1) = u(i,1)
-            u(1-i,2) = -u(i,1)
+            u(1-i,2) = -u(i,2)
 
         end do 
 

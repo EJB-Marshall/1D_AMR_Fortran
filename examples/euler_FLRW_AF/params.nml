@@ -6,11 +6,11 @@ Ngz = 2
 &Sim_Params
 t0 = 0.000000000000000e+00
 tend = 2.000000000000000e+01
-filename = 'output_level1.hdf5'
+filename = 'euler_test.hdf5'
 max_levels = 1
 /
 &Aux_Params
-aux1 = 0.000000000000000e+00
-aux2 = 0.000000000000000e+00
+aux1 = 2.000000000000000e-01
+aux2 = 9.000000000000000e-01
 aux3 = 0.000000000000000e+00
 /

@@ -21,6 +21,10 @@ parser.add_argument('-f','-file', help=\
 parser.add_argument('-max_levels',type=int,default=1, help=\
 """The maximum number of levels of refinement, 
     default is max_levels=1""")
+parser.add_argument('-K', type=float,help=\
+"""The sound speed parameter of the fluid.""")
+parser.add_argument('-sigma', type=float, default = 1.0, help=\
+"""The value of the expansion parameter.""")
 args = parser.parse_args()
 
 
@@ -46,8 +50,8 @@ filename = args.f
 max_levels = args.max_levels
 
 nml_3 = "&Aux_Params"
-aux1 = 0.0
-aux2 = 0.0
+aux1 = args.K
+aux2 = args.sigma
 aux3 = 0.0
 
 
