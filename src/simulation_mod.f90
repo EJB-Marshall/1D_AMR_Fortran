@@ -55,7 +55,7 @@ module simulation_mod
 
         ! Adjust how frequently we save data
 
-        tsave = 0.01_dp ! Save every tsave increments of coordinate time
+        tsave = this%t0 + 0.01_dp ! Save every (tsave-t0) increments of coordinate time
 
         ! step_count = 10 ! Save every step_count amount of time steps
 
@@ -94,6 +94,7 @@ module simulation_mod
 
             steps = steps + 1
 
+            
 
             ! Update solution using Runge Kutta routine
             call rk4(this%patches,dt)
@@ -104,9 +105,8 @@ module simulation_mod
             this%patches%tl_current%t = this%patches%tl_current%t + dt
             this%patches%t = this%patches%t + dt
 
-            print *, this%t0
             
-
+            
             !# Save solution data every X timesteps
             ! if (steps == step_count) then 
             !     buffer_index = buffer_index + 1

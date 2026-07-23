@@ -64,7 +64,8 @@ call create_base_patch(base_grid,burgers_sys,t0,base_patch)
 
 call initialise_burgers_data(base_patch)
 
-! Cretae AMR hierarchy
+! Create AMR hierarchy
+max_levels = 5
 call create_AMR_hierarchy(AMR_hierarchy,shadow_patch,base_patch,max_levels)
 
 

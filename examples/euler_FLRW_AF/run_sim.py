@@ -44,8 +44,8 @@ Ngz = 2
 
 
 nml_2 = "&Sim_Params"
-t0 = 0.0
-tend = 20.0
+t0 = 1.0
+tend = 50.0
 filename = args.f
 max_levels = args.max_levels
 

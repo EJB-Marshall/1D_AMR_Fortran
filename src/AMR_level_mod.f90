@@ -125,18 +125,18 @@ module AMR_level_mod
         end do
 
         ! Update error flags for periodic BCs if necessary
-        if (any(AMR_hierarchy(level)%patches(1)%local_error(1:3) > threshold) .and. (AMR_hierarchy(level)%patches(1)%cgrid%grid_box%boundary_type(1))) then
+        ! if (any(AMR_hierarchy(level)%patches(1)%local_error(1:3) > threshold) .and. (AMR_hierarchy(level)%patches(1)%cgrid%grid_box%boundary_type(1))) then
 
-            AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%local_error(&
-            AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%cgrid%Nx-2:AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%cgrid%Nx) = 1e6_dp
+        !     AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%local_error(&
+        !     AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%cgrid%Nx-2:AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%cgrid%Nx) = 1e6_dp
             
-        end if
+        ! end if
 
-        if (any(AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%local_error(Nx-2:Nx) > threshold) .and. (AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%cgrid%grid_box%boundary_type(2))) then
+        ! if (any(AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%local_error(Nx-2:Nx) > threshold) .and. (AMR_hierarchy(level)%patches(AMR_hierarchy(level)%n_patches)%cgrid%grid_box%boundary_type(2))) then
 
-            AMR_hierarchy(level)%patches(1)%local_error(1:3) = 1e6_dp
+        !     AMR_hierarchy(level)%patches(1)%local_error(1:3) = 1e6_dp
             
-        end if
+        ! end if
 
 
 

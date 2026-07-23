@@ -1,16 +1,16 @@
 &Grid_Params
-Nx = 100
+Nx = 2000
 Ngz = 2
 /
 
 &Sim_Params
-t0 = 0.000000000000000e+00
-tend = 2.000000000000000e+01
-filename = 'euler_test.hdf5'
-max_levels = 1
+t0 = 1.000000000000000e+00
+tend = 5.000000000000000e+01
+filename = 'test_run.hdf5'
+max_levels = 8
 /
 &Aux_Params
 aux1 = 2.000000000000000e-01
-aux2 = 9.000000000000000e-01
+aux2 = 5.000000000000000e-01
 aux3 = 0.000000000000000e+00
 /

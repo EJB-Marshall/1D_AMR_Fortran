@@ -20,6 +20,7 @@ module euler_mod
     procedure :: primitive_to_conserved
     procedure :: compute_characteristic_speeds
     procedure :: compute_flux
+    ! procedure :: compute_pressure_flux
    
     
     end type euler
@@ -47,21 +48,24 @@ module euler_mod
         type(grid), intent(in) :: cgrid
         real(dp), intent(in) :: cons(1-cgrid%Ngz:cgrid%Nx+cgrid%Ngz,this%Nvar)
         real(dp), intent(out) :: prims(1-cgrid%Ngz:cgrid%Nx+cgrid%Ngz,this%Nvar)
-        real(dp) :: w, mu, Gamma2, tau, S, Q, K
+        real(dp) :: w, mu, Gamma2, tau, S, Q, K, Pi, Phi
         integer :: i
 
         K = this%K
 
         do i = 1-cgrid%Ngz,cgrid%Nx+cgrid%Ngz
 
-            tau = cons(i,1)
-            S = cons(i,2)
+            Pi = cons(i,1)
+            Phi = cons(i,2)
+
+            tau = 0.5_dp*(Pi +  Phi)
+            S = 0.5_dp*(Pi -  Phi)
             Q = (S**2)/((K+1.0_dp)**2*tau**2)
 
             Gamma2 = (1.0_dp - 2.0_dp*K*(1.0_dp + K)*Q + sqrt(1.0_dp - 4.0_dp*K*Q))/(2.0_dp*(1.0_dp - (1.0_dp + K)**2*Q))
 
             mu = tau/(Gamma2*(K+1.0_dp) - K)
-            w = S/(tau + K*mu)
+            w = S/((K+1.0_dp)*Gamma2*mu)
 
             prims(i,1) = mu
             prims(i,2) = w
@@ -88,11 +92,11 @@ module euler_mod
             w = prims(i,2)
             Gamma2 = 1.0_dp/(1.0_dp - w**2)
             
-            tau = (K+1.0_dp)*Gamma2*mu - K*mu
-            S = (k + 1.0_dp)*Gamma2*mu*w
+            tau = (K + 1.0_dp)*Gamma2*mu - K*mu
+            S = (K + 1.0_dp)*Gamma2*mu*w
 
-            cons(i,1) = tau
-            cons(i,2) = S
+            cons(i,1) = tau + S
+            cons(i,2) = tau - S
 
         end do 
 
@@ -126,18 +130,23 @@ module euler_mod
 
         end do
 
+        char_speed = maxval(char_speed)
+
+
     end subroutine compute_characteristic_speeds
 
-    subroutine compute_flux(this,cgrid,prims_plus,prims_minus,flux_plus,flux_minus)
+    subroutine compute_flux(this,cgrid,prims_plus,prims_minus,cons_plus,cons_minus,flux_plus,flux_minus)
         implicit none
         class(euler), intent(inout) :: this
         type(grid), intent(in) :: cgrid
         real(dp), intent(in) :: prims_plus(1-cgrid%Ngz:cgrid%Nx+cgrid%Ngz,this%Nvar), &
                                 prims_minus(1-cgrid%Ngz:cgrid%Nx+cgrid%Ngz,this%Nvar)
+        real(dp), intent(in) :: cons_plus(1-cgrid%Ngz:cgrid%Nx+cgrid%Ngz,this%Nvar), &
+                                cons_minus(1-cgrid%Ngz:cgrid%Nx+cgrid%Ngz,this%Nvar)
         real(dp), intent(out) :: flux_plus(1-cgrid%Ngz:cgrid%Nx+cgrid%Ngz,this%Nvar), &
                                  flux_minus(1-cgrid%Ngz:cgrid%Nx+cgrid%Ngz,this%Nvar)
         real(dp) :: w_plus, mu_plus, Gamma2_plus, w_minus, mu_minus, Gamma2_minus, K
-        real(dp) :: r_bdy
+        real(dp) :: Pi_plus, Phi_plus, Pi_minus, Phi_minus
         integer :: i
 
         K = this%K
@@ -147,18 +156,26 @@ module euler_mod
             mu_plus = prims_plus(i,1)
             w_plus = prims_plus(i,2)
             Gamma2_plus = 1.0_dp/(1.0_dp - w_plus**2)
+            Pi_plus = cons_plus(i,1)
+            Phi_plus = cons_plus(i,2)
 
             mu_minus = prims_minus(i,1)
             w_minus = prims_minus(i,2)
             Gamma2_minus = 1.0_dp/(1.0_dp - w_minus**2)
+            Pi_minus = cons_minus(i,1)
+            Phi_minus = cons_minus(i,2)
 
-            r_bdy = cgrid%coordinates_x(i) + cgrid%dx/2.0_dp
+            flux_plus(i,1) = (0.5_dp*(Pi_plus-Phi_plus)*(1.0_dp + w_plus))
+            flux_minus(i,1) = (0.5_dp*(Pi_minus-Phi_minus)*(1.0_dp + w_minus))
 
-            flux_plus(i,1) = r_bdy**2*(K+1.0_dp)*Gamma2_plus*mu_plus*w_plus
-            flux_minus(i,1) = r_bdy**2*(K+1.0_dp)*Gamma2_minus*mu_minus*w_minus
+            flux_plus(i,2) = (0.5_dp*(Pi_plus-Phi_plus)*(1.0_dp - w_plus))
+            flux_minus(i,2) = (0.5_dp*(Pi_minus-Phi_minus)*(1.0_dp - w_minus))
 
-            flux_plus(i,2) = r_bdy**2*(K+1.0_dp)*Gamma2_plus*mu_plus*w_plus**2
-            flux_minus(i,2) = r_bdy**2*(K+1.0_dp)*Gamma2_minus*mu_minus*w_minus**2
+            ! flux_plus(i,1) = (K+1.0_dp)*Gamma2_plus*mu_plus*w_plus
+            ! flux_minus(i,1) = (K+1.0_dp)*Gamma2_minus*mu_minus*w_minus
+
+            ! flux_plus(i,2) = (K+1.0_dp)*Gamma2_plus*mu_plus*w_plus**2 + K*mu_plus
+            ! flux_minus(i,2) = (K+1.0_dp)*Gamma2_minus*mu_minus*w_minus**2 + K*mu_minus
 
         end do
 
@@ -197,13 +214,12 @@ module euler_mod
         real(dp), intent(out) :: dudt(1-cgrid%Ngz:cgrid%Nx+cgrid%Ngz,this%Nvar)
 
         ! Auxiliary Variables
-        ! real(dp) :: q(1-cgrid%Ngz:cgrid%Nx+cgrid%Ngz,this%Nvar)
         integer :: Nvar, Nx, Ngz
         real(dp) :: dx, K, sigma, kappa
         real(dp) :: w(1-cgrid%Ngz:cgrid%Nx+cgrid%Ngz), Gamma2(1-cgrid%Ngz:cgrid%Nx+cgrid%Ngz), &
                     mu(1-cgrid%Ngz:cgrid%Nx+cgrid%Ngz)
         real(dp) :: char_speed_x(1-cgrid%Ngz:cgrid%Nx+cgrid%Ngz)
-        real(dp) :: coords_interfaces(1-cgrid%Ngz:cgrid%Nx+cgrid%Ngz)
+        real(dp) :: r_bdy(1-cgrid%Ngz:cgrid%Nx+cgrid%Ngz)
 
         ! Linear Reconstructions
         real(dp) :: prims(1-cgrid%Ngz:cgrid%Nx+cgrid%Ngz,this%Nvar)
@@ -245,6 +261,7 @@ module euler_mod
         Gamma2 = 1.0_dp/(1.0_dp - w**2)
 
         call linear_reconstruct(Nvar,cgrid,prims,prims_plus_x,prims_minus_x)
+        ! call WENO5_reconstruct(Nvar,cgrid,prims,prims_plus_x,prims_minus_x)
 
         call primitive_to_conserved(this,cgrid,prims_plus_x,cons_plus_x)
         call primitive_to_conserved(this,cgrid,prims_minus_x,cons_minus_x)
@@ -255,17 +272,15 @@ module euler_mod
         !#---------------------------------------
 
         call compute_characteristic_speeds(this,cgrid,prims_plus_x,prims_minus_x,char_speed_x)
-        
 
         ! Set characteristic speeds for flux/timestep calculations
         this%CS_x = maxval(char_speed_x(0:Nx))
-
-
+                
         !#---------------------------------------
         !# Construct the Fluxes
         !#---------------------------------------
 
-        call compute_flux(this,cgrid,prims_plus_x,prims_minus_x,flux_F1_plus,flux_F1_minus)
+        call compute_flux(this,cgrid,prims_plus_x,prims_minus_x,cons_plus_x,cons_minus_x,flux_F1_plus,flux_F1_minus)
         call local_lax_friedrichs(cgrid,2,flux_F1_plus,flux_F1_minus,cons_plus_x,cons_minus_x,char_speed_x,flux_F1)
 
         call compute_pressure_flux(this,cgrid,prims_plus_x,prims_minus_x,flux_pressure)
@@ -287,16 +302,28 @@ module euler_mod
         ! In principle, the source terms should also be evaluated at the centroid and not the cell centre to obtain second-order accuracy...
 
 
-
-        coords_interfaces = cgrid%coordinates_x + cgrid%dx/2.0_dp
+        r_bdy = cgrid%coordinates_x + 0.5_dp*cgrid%dx
 
         
-        dudt(1:Nx,1) = -3.0_dp/(coords_interfaces(1:Nx)**3 - coords_interfaces(0:Nx-1)**3)*(flux_F1(1:Nx,1) - flux_F1(0:Nx-1,1)) &
-                        + ((3.0_dp*K - 1.0_dp)*(1.0_dp + K)*sigma)/(kappa*t)*Gamma2(1:Nx)*mu(1:Nx)*w(1:Nx)**2
-
-        dudt(1:Nx,2) = -3.0_dp/(coords_interfaces(1:Nx)**3 - coords_interfaces(0:Nx-1)**3)*(flux_F1(1:Nx,2) - flux_F1(0:Nx-1,2)) &
+        dudt(1:Nx,1) = -3.0_dp/(r_bdy(1:Nx)**3 - r_bdy(0:Nx-1)**3)*(r_bdy(1:Nx)**2*flux_F1(1:Nx,1) - r_bdy(0:Nx-1)**2*flux_F1(0:Nx-1,1)) &
                         - 1.0_dp/(dx)*(flux_pressure(1:Nx) - flux_pressure(0:Nx-1)) &
-                        + ((3.0_dp*K - 1.0_dp)*(1.0_dp + K)*sigma)/(kappa*t)*Gamma2(1:Nx)*mu(1:Nx)*w(1:Nx)
+                        + ((3.0_dp*K - 1.0_dp)*(1.0_dp + K)*sigma)/(kappa*t)*Gamma2(1:Nx)*mu(1:Nx)*w(1:Nx)*(w(1:Nx)+1.0_dp)
+
+        dudt(1:Nx,2) = -3.0_dp/(r_bdy(1:Nx)**3 - r_bdy(0:Nx-1)**3)*(r_bdy(1:Nx)**2*flux_F1(1:Nx,2) - r_bdy(0:Nx-1)**2*flux_F1(0:Nx-1,2)) &
+                        + 1.0_dp/(dx)*(flux_pressure(1:Nx) - flux_pressure(0:Nx-1)) &
+                        + ((3.0_dp*K - 1.0_dp)*(1.0_dp + K)*sigma)/(kappa*t)*Gamma2(1:Nx)*mu(1:Nx)*w(1:Nx)*(w(1:Nx)-1.0_dp)
+
+        ! dudt(1:Nx,1) = -1.0_dp/(dx*cgrid%coordinates_x(1:Nx)**2)*(flux_F1(1:Nx,1) - flux_F1(0:Nx-1,1)) 
+
+        ! dudt(1:Nx,2) = -1.0_dp/(dx*cgrid%coordinates_x(1:Nx)**2)*(flux_F1(1:Nx,2) - flux_F1(0:Nx-1,2)) &
+        !                 - 1.0_dp/(dx)*(flux_pressure(1:Nx) - flux_pressure(0:Nx-1)) 
+
+
+        ! dudt(1:Nx,1) = -1.0_dp/(dx)*(flux_F1(1:Nx,1) - flux_F1(0:Nx-1,1)) 
+
+        ! dudt(1:Nx,2) = -1.0_dp/(dx)*(flux_F1(1:Nx,2) - flux_F1(0:Nx-1,2)) 
+
+        ! print *, dudt(1:Nx,1)
 
 
     end subroutine euler_compute_rhs
@@ -320,7 +347,7 @@ module euler_mod
         ! ! Right Boundary
         ! u(Nx+1:Nx+Ngz,:) = u(1:Ngz,:)
 
-        ! Left Boundary
+        ! ! Left Boundary
         ! u(1-Ngz:0,:) = u(Nx-Ngz+1:Nx,:)
 
 
@@ -343,8 +370,8 @@ module euler_mod
         do i = 1, cgrid%Ngz
 
             !# Left Boundary
-            u(1-i,1) = u(i,1)
-            u(1-i,2) = -u(i,2)
+            u(1-i,1) = u(i,2)
+            u(1-i,2) = u(i,1)
 
         end do 
 

@@ -1,12 +1,12 @@
 &Grid_Params
-Nx = 100
+Nx = 400
 Ngz = 2
 /
 
 &Sim_Params
 t0 = 0.000000000000000e+00
 tend = 2.000000000000000e+01
-filename = 'output_level1.hdf5'
+filename = 'test_run.hdf5'
 max_levels = 1
 /
 &Aux_Params

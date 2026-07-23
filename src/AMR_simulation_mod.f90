@@ -61,7 +61,7 @@ module AMR_simulation_mod
 
         ! Adjust how frequently we save data
 
-        tsave = 0.01_dp ! Save every tsave increments of coordinate time
+        tsave = this%t0 + 0.01_dp ! Save every tsave increments of coordinate time
 
         ! step_count = 40 ! Save every step_count amount of time steps
 
@@ -252,7 +252,7 @@ module AMR_simulation_mod
                 call restrict_level(this%AMR_hierarchy,level,this%threshold)
 
                 ! Reflux boundaries
-                ! call reflux_boundaries(this%AMR_hierarchy,level)
+                call reflux_boundaries(this%AMR_hierarchy,level)
 
                 ! Currently need to regrid every time levels are synchronised otherwise conservation is lost
                 ! Need to figure out what is causing this...
