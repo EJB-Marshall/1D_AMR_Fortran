@@ -2,7 +2,7 @@ module compute_norms_mod
     use real_type_mod, only: dp
     use AMR_level_mod
     use patch_mod
-    use diff_op_mod, only: FD3_C2
+    use diff_op_mod, only: FD3_C2, FD_OC4
 
     contains
 

@@ -22,14 +22,17 @@ module hdf5_IO_AMR_mod
     !####################################################
     !# Create HDF5 File, Groups etc.
     !####################################################
-    subroutine initialise_hdf(filename)
+    subroutine initialise_hdf(filename,Nx_base,x_min,x_max)
         implicit none
         character(len=*), intent(in) :: filename
+        integer, intent(in) :: Nx_base
+        real(dp), intent(in) :: x_min, x_max
 
         integer(hsize_t), dimension(1) :: dims_time, maxdims_time, chunk_dims_time
         integer(hid_t) :: plist_time  ! Property list for chunking
         integer(hid_t) :: time_dspace
         integer(hid_t) :: aux_dspace_id, aux_dset_id
+        integer(hid_t) :: attr_space_id, attr_id
         character(len=256) :: folder
         real(dp) :: aux(3)
 
@@ -91,6 +94,31 @@ module hdf5_IO_AMR_mod
         ! Close datasets
         call h5dclose_f(aux_dset_id, error)
         call h5sclose_f(aux_dspace_id, error)
+
+        !##################################################
+        !# Store Base Grid Parameters
+        !##################################################
+
+        call h5screate_f(H5S_SCALAR_F, attr_space_id, error)
+
+        ! x_min
+        call h5acreate_f(file_id, "x_min", H5T_NATIVE_DOUBLE, attr_space_id, attr_id, error)
+        call h5awrite_f(attr_id, H5T_NATIVE_DOUBLE, x_min, (/ 1_hsize_t /), error)
+        call h5aclose_f(attr_id, error)
+
+        ! x_max
+        call h5acreate_f(file_id, "x_max", H5T_NATIVE_DOUBLE, attr_space_id, attr_id, error)
+        call h5awrite_f(attr_id, H5T_NATIVE_DOUBLE, x_max, (/ 1_hsize_t /), error)
+        call h5aclose_f(attr_id, error)
+
+        ! Nx_base
+        call h5acreate_f(file_id, "Nx_base", H5T_NATIVE_INTEGER, attr_space_id, attr_id, error)
+        call h5awrite_f(attr_id, H5T_NATIVE_INTEGER, Nx_base, (/ 1_hsize_t /), error)
+        call h5aclose_f(attr_id, error)
+
+        call h5sclose_f(attr_space_id, error)
+        
+
 
     end subroutine initialise_hdf
 

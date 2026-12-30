@@ -42,6 +42,49 @@ module diff_op_mod
     end subroutine FD_C4
 
 
+    ! This version uses one-sided differences at the boundaries
+    subroutine FD_OC4(dx,Nx,Ngz,Nvar,u,du)
+        ! Inputs:            
+        ! dx - The spatial step size, real(dp)
+        ! Nx - The number of grid points, integer
+        ! Ngz - The number of ghost points, integer
+        ! u - The function to be differentiated, real(dp) dimension(1,1-Ngz:Nx+Ngz)
+        ! Output:
+        ! du - The derivative, real(dp) dimension(1,1-Ngz:Nx+Ngz)
+        implicit none
+        real(dp), intent(in) :: dx 
+        integer, intent(in) :: Nx, Ngz, Nvar 
+        real(dp), intent(inout) :: u(1-Ngz:Nx+Ngz,Nvar)
+        real(dp), intent(out) :: du(1:Nx,Nvar)
+        ! integer :: i
+
+        ! do i = 1, Nx
+        !     du(1,i) = (u(1,i-2) - 8.0_dp*u(1,i-1) + 8.0_dp*u(1,i+1) - u(1, i+2))/(12.0_dp*dx)
+        ! end do
+
+        ! Initialise derivative array
+        du(:,:) = 0.0_dp
+
+        ! Compute derivative
+        du(1:Nx,:) = (u(-1:Nx-2,:) - 8.0_dp*u(0:Nx-1,:) + 8.0_dp*u(2:Nx+1,:) - u(3:Nx+2,:))/(12.0_dp*dx)
+
+        ! One-sided stencil at boundaries
+        du(1,:) = (-25.0_dp*u(1,:) + 48.0_dp*u(2,:) - 36.0_dp*u(3,:) + 16.0_dp*u(4,:) - 3.0_dp*u(5,:))/(12.0_dp*dx)
+
+        du(2,:) = (-25.0_dp*u(2,:) + 48.0_dp*u(3,:) - 36.0_dp*u(4,:) + 16.0_dp*u(5,:) - 3.0_dp*u(6,:))/(12.0_dp*dx)
+
+        du(3,:) = (-25.0_dp*u(3,:) + 48.0_dp*u(4,:) - 36.0_dp*u(5,:) + 16.0_dp*u(6,:) - 3.0_dp*u(7,:))/(12.0_dp*dx)
+
+        du(Nx,:) = (25.0_dp*u(Nx,:) - 48.0_dp*u(Nx-1,:) + 36.0_dp*u(Nx-2,:) - 16.0_dp*u(Nx-3,:) + 3.0_dp*u(Nx-4,:))/(12.0_dp*dx)
+
+        du(Nx-1,:) = (25.0_dp*u(Nx-1,:) - 48.0_dp*u(Nx-2,:) + 36.0_dp*u(Nx-3,:) - 16.0_dp*u(Nx-4,:) + 3.0_dp*u(Nx-5,:))/(12.0_dp*dx)
+
+        du(Nx-2,:) = (25.0_dp*u(Nx-2,:) - 48.0_dp*u(Nx-3,:) + 36.0_dp*u(Nx-4,:) - 16.0_dp*u(Nx-5,:) + 3.0_dp*u(Nx-6,:))/(12.0_dp*dx)
+
+    
+    end subroutine FD_OC4
+
+
     !----------------------------------------------------
     ! Second-Order Central Stencil for 3rd Derivative 
     !----------------------------------------------------

@@ -45,6 +45,7 @@ module AMR_simulation_mod
         ! integer :: buffer_index = 0
         integer :: steps !, step_count
         integer :: Nx_base, Nvar_base
+        real(dp) :: x_min, x_max
         ! integer :: i, num_patches
 
         !-----------------------------
@@ -53,6 +54,8 @@ module AMR_simulation_mod
 
         Nx_base = this%AMR_hierarchy(1)%patches(1)%cgrid%Nx
         Nvar_base = this%AMR_hierarchy(1)%patches(1)%system%Nvar
+        x_min = this%AMR_hierarchy(1)%patches(1)%cgrid%x_min
+        x_max = this%AMR_hierarchy(1)%patches(1)%cgrid%x_max
 
         ! Allocate buffer and save initial data
         ! allocate(solution_buffer(Nx_base, Nvar_base, buffer_size))
@@ -67,7 +70,7 @@ module AMR_simulation_mod
 
 
         ! Initialise HDF5 File and write initial data
-        call initialise_hdf(trim(this%filename))
+        call initialise_hdf(trim(this%filename),Nx_base,x_min,x_max)
         call write_AMR_timestep(this%AMR_hierarchy,this%t0,this%max_levels)
 
         !-----------------------------
